@@ -2,7 +2,7 @@
 
 Control the algorithm. Destroy their aura. A 3D meme card battler in the browser.
 
-**Play:** https://shahrukh0khan.github.io/brainrot-wars/ (scan the QR code there to fight someone, or play the bot)
+**Play:** https://shahrukh0khan.github.io/brainrot-wars/ (Play online matches you with whoever else is there, Invite a friend gives you a link, or play the bot)
 
 ## How it works
 

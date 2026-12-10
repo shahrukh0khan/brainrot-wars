@@ -12,7 +12,7 @@ export interface UI {
   screen: 'loading' | 'title' | 'lobby' | 'match' | 'result' | 'clip';
   progress: number; mode: 'solo' | 'room'; side: Side; names: [string, string]; snap: Snapshot | null; hand: CardInst[]; plan: Action[]; selected: string | null; busy: boolean;
   ready: [boolean, boolean]; deadline: number | null; aura: [number, number]; auraHit: { side: Side; delta: number; id: number } | null; winner: Winner; toast: { text: string; id: number } | null; tutorial: boolean;
-  found: FusionId[]; newFound: FusionId | null; lobby: { link: string; error: string | null; busy: boolean; quick?: boolean } | null; invite: string | null; scanned: boolean; replay: ReplayData | null; panel: 'settings' | 'memedex' | null; inspect: { card: CardId; fusion: FusionId | null } | null;
+  found: FusionId[]; newFound: FusionId | null; lobby: { link: string; error: string | null; busy: boolean; quick?: boolean } | null; invite: string | null; scanned: boolean; replay: ReplayData | null; panel: 'settings' | 'memedex' | 'rules' | null; inspect: { card: CardId; fusion: FusionId | null } | null;
   muted: boolean; music: number; fx: number; reduced: boolean; low: boolean; fast: boolean;
 }
 const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d; } catch { return d; } };

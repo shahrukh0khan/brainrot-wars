@@ -1,6 +1,6 @@
 import qrcode from 'qrcode-generator';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
-import { CARDS, FUSIONS, LANES, RULES } from '../engine/cards.ts';
+import { CARDS, FUSIONS, LANES, RULES, FACTION_NAMES } from '../engine/cards.ts';
 import type { Action, CardInst, Lane, Side } from '../engine/types.ts';
 import { renderPortraits } from '../stage/cardface.ts';
 import { Stage } from '../stage/Stage.ts';
@@ -31,7 +31,7 @@ export function App() {
     {s.screen === 'match' && s.snap && stage && <Match s={s} stage={stage} />}
     <div id="cine" ref={cine} aria-hidden="true" />
     {(s.screen === 'result' || s.screen === 'clip') && <Result s={s} />}
-    {s.panel === 'settings' && <Settings s={s} />}{s.panel === 'memedex' && <MemeDex s={s} />}
+    {s.panel === 'settings' && <Settings s={s} />}{s.panel === 'memedex' && <MemeDex s={s} />}{s.panel === 'rules' && <Rules />}
     {s.inspect && <button className="inspect" onClick={() => game.set({ inspect: null })} aria-label="Close card"><Card id={s.inspect.card} fusion={s.inspect.fusion} /></button>}
     {s.toast && <div className="toast" key={s.toast.id} role="status">{s.toast.text}</div>}
   </div>;
@@ -44,23 +44,24 @@ function Qr({ url, label }: { url: string; label: string }) {
   const { d, n } = useMemo(() => { const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return { d, n }; }, [url]);
   return <figure className="qr"><svg viewBox={`-3 -3 ${n + 6} ${n + 6}`} role="img" aria-label={`QR code: ${label}`} shapeRendering="crispEdges"><rect x="-3" y="-3" width={n + 6} height={n + 6} fill="#fff" /><path d={d} fill="#0b0718" /></svg><figcaption>{label}</figcaption></figure>;
 }
-const playUrl = () => `${location.href.split('#')[0]}#play`;
 
 function Title({ s }: { s: UI }) {
   return <main className="title">
     <div><h1 className="logo"><span>Brainrot</span><span>Wars</span></h1><p className="tag">Control the algorithm. Destroy their aura.</p></div>
     <nav>
-      {s.invite ? <button className="cta" onClick={() => void game.acceptInvite()}>Accept the challenge</button> : s.scanned ? <button className="cta" onClick={() => void game.quick()}>Join the match</button> : <button className="cta" onClick={() => game.playSolo()}>Play now</button>}
-      <div className="row">{s.invite || s.scanned ? <button className="btn" onClick={() => game.playSolo()}>Play the bot</button> : onlineMode !== 'off' && <button className="btn" onClick={() => void game.quick()}>Find an opponent</button>}{!s.invite && <button className="btn" onClick={() => void game.challenge()}>Challenge a friend</button>}
+      {s.invite ? <div className="row"><button className="cta" onClick={() => void game.acceptInvite()}>Join the match</button></div>
+        : onlineMode === 'off' ? <button className="cta" onClick={() => game.playSolo()}>Play now</button>
+          : <div className="row"><button className="cta" onClick={() => void game.quick()}>Play online</button><button className="cta alt" onClick={() => game.playSolo()}>Play the bot</button></div>}
+      <div className="row"><button className="btn" onClick={() => game.set({ panel: 'rules' })}>How to play</button>{s.invite ? <button className="btn" onClick={() => game.playSolo()}>Play the bot</button> : onlineMode !== 'off' && <button className="btn" onClick={() => void game.challenge()}>Invite a friend</button>}
         <button className="btn" onClick={() => game.set({ panel: 'memedex' })}>MemeDex {s.found.length}/{FUSIONS.length}</button><button className="btn" onClick={() => game.set({ panel: 'settings' })}>Settings</button></div>
-    </nav>{!embedded && !s.scanned && !s.invite && <Qr url={playUrl()} label="Scan to play" />}</main>;
+    </nav></main>;
 }
 
 function Lobby({ s }: { s: UI }) {
   const l = s.lobby, [copied, setCopied] = useState(false), box = useRef<HTMLInputElement>(null);
   const copy = async () => { try { await navigator.clipboard.writeText(l!.link); setCopied(true); } catch { box.current?.select(); } };
   return <main className="lobby"><section><h2>{l?.quick ? 'Finding a match' : 'Challenge a friend'}</h2>
-    {l?.quick && !l.error ? <><p className="seats"><b>{s.names[s.side]}</b><span>vs</span><i>Looking for someone…</i></p><p>The match starts the moment another player joins. No one around? The bot is always free.</p>{!embedded && <Qr url={playUrl()} label="Let someone scan this to join you" />}</> : l?.error ? <p role="alert">{l.error}</p> : l?.link ? <><p>Let them scan this, or send the link. The match starts the moment they join.</p><Qr url={l.link} label="Scan to join" /><div className="copy"><input ref={box} readOnly value={l.link} aria-label="Invite link" onFocus={e => e.target.select()} /><button className="btn hot" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy link'}</button></div><p className="seats"><b>{s.names[s.side]}</b><span>vs</span><i>Waiting for them…</i></p></> : <p>Connecting…</p>}
+    {l?.quick && !l.error ? <><p className="seats"><b>{s.names[s.side]}</b><span>vs</span><i>Looking for someone…</i></p><p>You’ll be matched with the next person who presses Play online. No one around? The bot is always free.</p></> : l?.error ? <p role="alert">{l.error}</p> : l?.link ? <><p>Let them scan this, or send the link. The match starts the moment they join.</p><Qr url={l.link} label="Scan to join" /><div className="copy"><input ref={box} readOnly value={l.link} aria-label="Invite link" onFocus={e => e.target.select()} /><button className="btn hot" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy link'}</button></div><p className="seats"><b>{s.names[s.side]}</b><span>vs</span><i>Waiting for them…</i></p></> : <p>Connecting…</p>}
     <div className="row">{(l?.error || l?.quick) && <button className="btn hot" onClick={() => game.playSolo()}>Play the bot</button>}<button className="btn" onClick={() => game.toTitle()}>Back</button></div></section></main>;
 }
 
@@ -76,7 +77,7 @@ function Match({ s, stage }: { s: UI; stage: Stage }) {
   return <>
     <header className="top"><Aura s={s} side={foe} /><div className="foe-info"><span className={s.ready[foe] ? 'on' : ''}>{s.busy ? 'Fighting' : s.ready[foe] ? 'Locked in' : 'Choosing'}</span><span>{snap.hand[foe]} in hand, {snap.deck[foe]} in deck</span></div>
       <div className="round"><b>Round {snap.round}</b><span>of {RULES.maxRounds}</span></div>
-      <div className="tools"><button className="btn sm" onClick={() => game.set({ panel: 'settings' })}>Settings</button><button className="btn sm" onClick={() => (quit ? game.toTitle() : setQuit(true))} onBlur={() => setQuit(false)}>{quit ? 'Quit match?' : 'Quit'}</button></div></header>
+      <div className="tools"><button className="btn sm" onClick={() => game.set({ panel: 'rules' })}>Rules</button><button className="btn sm" onClick={() => game.set({ panel: 'settings' })}>Settings</button><button className="btn sm" onClick={() => (quit ? game.toTitle() : setQuit(true))} onBlur={() => setQuit(false)}>{quit ? 'Quit match?' : 'Quit'}</button></div></header>
     <div className="slots">{([0, 1, 2] as Lane[]).flatMap(l => [<Slot key={`f${l}`} s={s} stage={stage} side={foe} lane={l} />, <Slot key={`m${l}`} s={s} stage={stage} side={me} lane={l} />])}</div>
     {game.hint && <p className="hint" key={game.hint} role="status">{game.hint}</p>}
     {s.busy && <button className="btn fast" aria-pressed={s.fast} onClick={() => game.toggleFast()}>{s.fast ? 'Normal speed' : 'Speed up'}</button>}
@@ -127,6 +128,21 @@ function Result({ s }: { s: UI }) {
 function Panel({ title, children }: { title: string; children: React.ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null); useEffect(() => { ref.current?.showModal(); }, []);
   return <dialog ref={ref} className="panel" onClose={() => game.set({ panel: null })} onClick={e => { if (e.target === ref.current) ref.current?.close(); }}><div><h2>{title}</h2>{children}<button className="btn hot" onClick={() => ref.current?.close()}>Done</button></div></dialog>;
+}
+function Rules() {
+  return <Panel title="How to play"><p><b>Knock the other player’s Aura from {RULES.startAura} to 0.</b> After {RULES.maxRounds} rounds, whoever has more wins.</p>
+    <ol className="rules">
+      <li><b>Spend Clout.</b> Every card costs some. You start with {RULES.startClout} a round and build up to {RULES.maxClout}.</li>
+      <li><b>Drag characters into the three lanes.</b> One per lane on your side. The orange number is attack, the red one is health.</li>
+      <li><b>Press Lock in.</b> Both players choose in secret, then everything happens at once.</li>
+      <li><b>Characters hit whoever is across from them.</b> If nobody is there, they hit the player’s Aura, so don’t leave a lane open.</li>
+    </ol>
+    <h3>Get ahead</h3>
+    <ul className="rules">
+      <li><b>Home turf:</b> +{RULES.homeLaneAtk} attack for {LANES.map(l => `${FACTION_NAMES[l.faction]} in ${l.name}`).join(', ')}.</li>
+      <li><b>Soundtracks</b> go on one of your characters and stay on. <b>Reactions</b> hit once and are gone.</li>
+      <li><b>Fusions:</b> some characters transform with the right track. A card that “craves” something is telling you which.</li>
+    </ul></Panel>;
 }
 function Settings({ s }: { s: UI }) {
   const vol = (k: 'music' | 'fx', label: string) => <label><span>{label}</span><input type="range" min="0" max="1" step="0.05" value={s[k]} onChange={e => game.setting({ [k]: +e.target.value })} /></label>, tog = (k: 'muted' | 'reduced' | 'low', label: string, sub?: string) => <label><span>{label}{sub && <small>{sub}</small>}</span><input type="checkbox" checked={s[k]} onChange={e => game.setting({ [k]: e.target.checked })} /></label>;
