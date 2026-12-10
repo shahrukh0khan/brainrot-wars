@@ -63,6 +63,7 @@ describe('rooms', () => {
     expect((await quick(A, 'Ann')).matchId).toBe(a.matchId); // heartbeat, not a second room
     const b = await quick(B, 'Ben');
     expect(b).toMatchObject({ matchId: a.matchId, status: 'planning', side: 1 });
+    expect(await ask(A, { action: 'quick', name: 'Ann', matchId: a.matchId })).toMatchObject({ matchId: a.matchId, status: 'planning', side: 0 });
     const gone = await quick(A, 'Ann');
     expect(gone.matchId).not.toBe(a.matchId);
     await db.pg.query(`update matches set seen_at = now() - interval '1 minute' where id = $1`, [gone.matchId]);

@@ -127,7 +127,7 @@ export class Game {
   async quick() {
     const c = this.client(); if (!c) { this.playSolo(); return; } this.leave(); const me = ++this.run; this.set({ screen: 'lobby', lobby: { link: '', error: null, busy: true, quick: true } });
     while (me === this.queue(me)) {
-      try { const v = await c.quick(this.myName); if (me !== this.run || this.s.screen !== 'lobby') { if (v.status === 'waiting') void c.unqueue(v.matchId).catch(() => {}); return; } if (v.status === 'waiting') this.queued = v.matchId; else { this.queued = null; this.enter(v); this.take(v); return; } if (this.s.lobby?.busy || this.s.lobby?.error) this.set({ lobby: { link: '', error: null, busy: false, quick: true } }); }
+      try { const v = await c.quick(this.myName, this.queued); if (me !== this.run || this.s.screen !== 'lobby') { if (v.status === 'waiting') void c.unqueue(v.matchId).catch(() => {}); return; } if (v.status === 'waiting') this.queued = v.matchId; else { this.queued = null; this.enter(v); this.take(v); return; } if (this.s.lobby?.busy || this.s.lobby?.error) this.set({ lobby: { link: '', error: null, busy: false, quick: true } }); }
       catch (e) { if (me !== this.run) return; this.set({ lobby: { link: '', error: (e as Error).message, busy: false, quick: true } }); }
       await new Promise(r => setTimeout(r, 2500));
     }
@@ -135,7 +135,7 @@ export class Game {
   private queued: string | null = null;
   private queue(me: number) { return this.s.screen === 'lobby' && this.run === me ? me : -1; }
   async acceptInvite() { const id = this.s.invite, c = this.client(); if (!id || !c) { this.toast('Online rooms aren’t connected in this build.'); return; } this.set({ screen: 'lobby', lobby: { link: '', error: null, busy: true } }); try { const v = await c.join(id, this.myName); this.enter(v); this.take(v); } catch (e) { this.set({ lobby: { link: '', error: (e as Error).message, busy: false }, invite: null }); } }
-  private enter(v: MatchView) { this.leave(); this.run++; this.room = { id: v.matchId, since: 0, unsub: () => {} }; this.set({ mode: 'room', side: v.side, names: [v.names[0], v.names[1] ?? '...'], tutorial: false }); this.room.unsub = this.rooms!.subscribe(v.matchId, () => void this.refresh()); }
+  private enter(v: MatchView) { this.leave(); this.run++; this.room = { id: v.matchId, since: 0, unsub: () => {} }; history.replaceState(null, '', `#join-${v.matchId}`); /* a reload returns to this seat */ this.set({ mode: 'room', side: v.side, names: [v.names[0], v.names[1] ?? '...'], tutorial: false }); this.room.unsub = this.rooms!.subscribe(v.matchId, () => void this.refresh()); }
   private async refresh() { const r = this.room; if (!r) return; try { this.take(await this.rooms!.state(r.id, r.since)); } catch { /* the next poll retries */ } }
   /** Views can arrive in any order; only the newest is kept and rounds are played one at a time. */
   private take(v: MatchView) { if (this.room?.id !== v.matchId) return; if (!this.pending || v.now >= this.pending.now) this.pending = v; void this.pump(); }

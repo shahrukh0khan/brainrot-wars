@@ -114,7 +114,9 @@ export async function handle(store: Store, userId: string, body: unknown): Promi
   // Called repeatedly while waiting: it doubles as the heartbeat that keeps the caller's seat live.
   if (b.action === 'quick') {
     const name = cleanName(b.name);
-    const found = await store.rpc('quick_match', { p_user: userId, p_name: name });
+    const found = await store.rpc('quick_match', {
+      p_user: userId, p_name: name, p_current: typeof b.matchId === 'string' && UUID.test(b.matchId) ? b.matchId : null,
+    });
     if (typeof found === 'string') return view(store, found, userId);
     const state = deal();
     const id = await store.rpc('create_match', { p_user: userId, p_name: name, p_state: state, p_snap: snapshot(state) }) as string;
