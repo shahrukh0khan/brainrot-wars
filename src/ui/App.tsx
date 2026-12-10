@@ -53,7 +53,7 @@ function Title({ s }: { s: UI }) {
         : onlineMode === 'off' ? <button className="cta" onClick={() => game.playSolo()}>Play now</button>
           : <div className="row"><button className="cta" onClick={() => void game.quick()}>Play online</button><button className="cta alt" onClick={() => game.playSolo()}>Play the bot</button></div>}
       <div className="row"><button className="btn" onClick={() => game.set({ panel: 'rules' })}>How to play</button>{s.invite ? <button className="btn" onClick={() => game.playSolo()}>Play the bot</button> : onlineMode !== 'off' && <button className="btn" onClick={() => void game.challenge()}>Invite a friend</button>}
-        <button className="btn" onClick={() => game.set({ panel: 'memedex' })}>MemeDex {s.found.length}/{FUSIONS.length}</button><button className="btn" onClick={() => game.set({ panel: 'settings' })}>Settings</button></div>
+        <button className="btn" onClick={() => game.set({ panel: 'memedex' })}>MemeDex {s.found.length}/{FUSIONS.length}</button><button className="btn" onClick={() => game.set({ panel: 'settings' })}>Settings</button></div><p className="turn">Turn your phone sideways for a bigger arena.</p>
     </nav></main>;
 }
 

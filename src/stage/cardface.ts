@@ -30,12 +30,11 @@ export async function renderPortraits(r: WebGLRenderer, onStep: (done: number, o
   // framing: [height to look at, distance, pose time, turn]
   const POSE: Record<string, [number, number, number, number]> = { doge: [1.38, 4.9, 3.7, 0.2], sigma: [1.72, 3.5, 1.2, 0.12], troll: [1.16, 4.2, 1.2, 0], sonion: [1.12, 4.7, 1, 0.2], sixseven: [1.0, 4.9, 0.26, 0.12], cat: [1.15, 4.9, 2.1, 0.25], chill: [1.2, 4.6, 1, 0], npc: [1.35, 4.5, 0.6, 0.3], 'ultra-sigma': [2.0, 4.6, 1.2, 0.12], 'infinite-groove': [1.35, 5.6, 2.1, 0.2], 'enlightened-chill': [1.5, 5.6, 1, 0] };
   const old = r.getPixelRatio(), size = { w: r.domElement.width / old, h: r.domElement.height / old };
-  r.setPixelRatio(1); r.setSize(460, 460, false);
   for (let i = 0; i < jobs.length; i++) {
     const [id, f] = jobs[i], a = createActor(id as 'doge', fx), k = f ?? id, [y, z, t, ry] = POSE[k];
     if (f) a.setFusion(f); a.energy = 0; a.t = t; a.root.rotation.y = ry; s.add(a.root);
     if (id === 'doge') a.p.wind = 1; a.update(0); a.update(0);
-    cam.position.set(0, y + 0.15, z); cam.lookAt(0, y, 0); r.setClearColor(0, 0); r.render(s, cam);
+    cam.position.set(0, y + 0.15, z); cam.lookAt(0, y, 0); r.setPixelRatio(1); r.setSize(460, 460, false); /* a resize may land between two portraits */ r.setClearColor(0, 0); r.render(s, cam);
     const c = canvas(460, 460); c.getContext('2d')!.drawImage(r.domElement, 0, 0); art.set(k, c); a.dispose();
     onStep(i + 1, jobs.length); await new Promise(ok => setTimeout(ok));
   }

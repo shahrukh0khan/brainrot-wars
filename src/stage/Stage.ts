@@ -45,8 +45,8 @@ export class Stage {
   };
   get tall() { return layout.scale < 1; }
   homeCam(): Cam {
-    const a = this.w / this.h, half = this.tall ? 4.85 : 7.35, d = Math.max(13.4, half / (Math.tan((18 * Math.PI) / 180) * a) + 1.2);
-    return this.tall ? { x: 0, y: d * 0.5, z: d * 0.9, tx: 0, ty: -0.9, tz: 0, fov: 36, roll: 0 } : { x: 0, y: d * 0.43, z: d * 0.96, tx: 0, ty: -0.62, tz: 0.1, fov: 36, roll: 0 };
+    const a = this.w / this.h, half = this.tall ? 4.5 : 7.35, d = Math.max(13.4, half / (Math.tan((18 * Math.PI) / 180) * a) + 1.2);
+    return this.tall ? { x: 0, y: d * 0.5, z: d * 0.9, tx: 0, ty: -0.5, tz: 0, fov: 36, roll: 0 } : { x: 0, y: d * 0.43, z: d * 0.96, tx: 0, ty: -0.62, tz: 0.1, fov: 36, roll: 0 };
   }
   titleCam(): Cam { return this.tall ? { x: 0, y: 2.2, z: 19, tx: 0, ty: 3.4, tz: 0, fov: 40, roll: 0 } : { x: 0, y: 1.1, z: 12.6, tx: 0, ty: 2.55, tz: 0, fov: 38, roll: 0 }; }
   to(c: Partial<Cam>, d = 0.6, ease = 'power2.inOut') { return gsap.to(this.c, { ...c, duration: this.reduced ? Math.min(d, 0.25) : d, ease, overwrite: true }); }
