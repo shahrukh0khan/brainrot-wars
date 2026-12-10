@@ -4,7 +4,7 @@ export type Faction = 'og' | 'brainrot' | 'aura';
 export type Rarity = 'common' | 'rare' | 'epic' | 'legendary' | 'mythic';
 export type SoundId = 'phonk' | 'eurodance' | 'lofi';
 export type FusionId = 'ultra-sigma' | 'infinite-groove' | 'enlightened-chill';
-export type CharId = 'doge' | 'sigma' | 'melancholy' | 'cat' | 'chill' | 'npc';
+export type CharId = 'doge' | 'sigma' | 'troll' | 'cat' | 'chill' | 'npc' | 'sonion' | 'sixseven';
 export type ReactionId = 'ratio' | 'cook' | 'skill';
 export type CardId = CharId | ReactionId | SoundId;
 
@@ -84,7 +84,7 @@ export type GameEvent = { snap: Snapshot } & (
   | { t: 'defeat'; side: Side; lane: Lane; uid: string; card: CharId }
   | { t: 'heal'; side: Side; lane: Lane; uid: string; amount: number }
   | { t: 'healAura'; side: Side; lane: Lane; uid: string; amount: number }
-  | { t: 'draw'; side: Side; card: CardInst | null; reason: 'round' | 'melancholy' }
+  | { t: 'draw'; side: Side; card: CardInst | null; reason: 'round' | 'troll' }
   | { t: 'handFull'; side: Side }
   | { t: 'fatigue'; side: Side; amount: number }
   | { t: 'round'; round: number }

@@ -86,7 +86,7 @@ export class Stage {
   }
   makeBody(uid: string, card: CharId, side: Side, lane: Lane): Body {
     const near = side === this.near, actor = createActor(card, this.fx), pos = slotPos(lane, near); actor.root.position.copy(pos); actor.root.scale.setScalar(this.tall ? 0.82 : 1); actor.faceY = near ? 0.5 : -0.42; this.scene.add(actor.root);
-    if (actor.flatArt) actor.faceY *= 0.3; if (!near && card === 'melancholy') actor.faceY = -0.1;
+    if (actor.flatArt) actor.faceY *= 0.3; if (!near && card === 'troll') actor.faceY = -0.1;
     const pad = this.card(card); pad.rotation.x = -Math.PI / 2; pad.position.copy(pos).setY(0.025); pad.scale.setScalar(0.95 * layout.scale); pad.castShadow = false; pad.receiveShadow = false; (pad.material as MeshBasicMaterial).color.set(0x8a8a8a); this.scene.add(pad);
     const badge = document.createElement('div'); badge.className = `badge ${near ? 'mine' : 'theirs'}`; badge.innerHTML = '<i class="bs"></i><b class="ba"></b><b class="bh"></b>'; this.layer.append(badge);
     const b: Body = { actor, side, lane, pad, badge, sound: null, note: 1 }; this.units.set(uid, b); this.anchor(badge, () => actor.root.localToWorld(new Vector3(0, actor.height + 0.2, 0))); return b;
@@ -245,7 +245,7 @@ export class Stage {
   /** Characters posing behind the logo. */
   showcase(on: boolean) {
     this.clear(); this.title = on; if (!on) { this.home(1.1); return; }
-    const cast: [CharId, number, number, number, number][] = this.tall ? [['sigma', -1.0, 5.2, 1.15, 0.1], ['cat', 1.2, 6.2, 1.05, -0.1], ['doge', 2.0, 3.2, 1.1, -0.35], ['chill', -2.2, 3.4, 1.05, 0.25]] : [['doge', -4.5, 3.6, 1.25, 0.45], ['sigma', 2.6, 5.1, 1.15, -0.25], ['cat', -2.15, 6.1, 1.0, 0.35], ['chill', 4.25, 4.6, 1.1, -0.2], ['melancholy', -6.0, 3.3, 1.1, 0.2], ['npc', 6.5, 3.4, 1.1, -0.5]];
+    const cast: [CharId, number, number, number, number][] = this.tall ? [['sigma', -1.0, 5.2, 1.15, 0.1], ['cat', 1.2, 6.2, 1.05, -0.1], ['doge', 2.0, 3.2, 1.1, -0.35], ['chill', -2.2, 3.4, 1.05, 0.25]] : [['doge', -4.5, 3.6, 1.25, 0.45], ['sigma', 2.6, 5.1, 1.15, -0.25], ['cat', -2.15, 6.1, 1.0, 0.35], ['chill', 4.25, 4.6, 1.1, -0.2], ['troll', -6.2, 2.6, 1.1, 0.2], ['sonion', -3.4, 1.6, 1.15, 0.3], ['sixseven', 3.4, 1.8, 1.1, -0.2], ['npc', 6.5, 3.0, 1.1, -0.5]];
     cast.forEach(([id, x, z, s, ry], i) => { const b = this.makeBody(`t${i}`, id, this.near, 1); b.pad.visible = false; b.badge.style.display = 'none'; b.actor.root.position.set(x, -0.1, z); b.actor.root.scale.setScalar(s); b.actor.faceY = ry * (b.actor.flatArt ? 0.3 : 1); }); Object.assign(this.c, this.titleCam()); this.world.watch(new Vector3(0, 2, 20));
   }
   urlOf(id: CardId, f: FusionId | null = null) { return cardUrl(id, f); }

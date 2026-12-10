@@ -20,9 +20,9 @@ export const CARDS: Record<CardId, CardDef> = {
     kind: 'character', id: 'sigma', name: 'Sigma', cost: 3, rarity: 'legendary', faction: 'aura', atk: 4, hp: 4, immune: true,
     text: 'Unbothered: immune to negative status effects. Craves Phonk.', flavor: 'He was told there were rules.',
   },
-  melancholy: {
-    kind: 'character', id: 'melancholy', name: 'Melancholy', cost: 2, rarity: 'rare', faction: 'og', atk: 2, hp: 3, drawOnDeath: true,
-    text: 'Draw a card when defeated.', flavor: 'It’s fine. Everything is fine.',
+  troll: {
+    kind: 'character', id: 'troll', name: 'Problem Head', cost: 2, rarity: 'rare', faction: 'og', atk: 2, hp: 3, drawOnDeath: true,
+    text: 'Draw a card when defeated. That was the plan.', flavor: 'You mad?',
   },
   cat: {
     kind: 'character', id: 'cat', name: 'Dancing Cat', cost: 2, rarity: 'rare', faction: 'brainrot', atk: 2, hp: 3, soundBonus: { eurodance: 2 },
@@ -35,6 +35,14 @@ export const CARDS: Record<CardId, CardDef> = {
   npc: {
     kind: 'character', id: 'npc', name: 'Corrupted NPC', cost: 1, rarity: 'common', faction: 'brainrot', atk: 1, hp: 3,
     text: 'No ability. Just vibes and memory leaks.', flavor: 'Hello traveller. Hello traveller. Hel',
+  },
+  sonion: {
+    kind: 'character', id: 'sonion', name: 'Sonion', cost: 2, rarity: 'rare', faction: 'brainrot', atk: 3, hp: 2,
+    text: 'Hits hard, peels easily.', flavor: 'Son. Son. Son.',
+  },
+  sixseven: {
+    kind: 'character', id: 'sixseven', name: 'Six Seven', cost: 5, rarity: 'legendary', faction: 'brainrot', atk: 6, hp: 7,
+    text: 'Six attack. Seven health. That’s the whole joke.', flavor: 'Nobody can explain it. Nobody will stop.',
   },
   ratio: {
     kind: 'reaction', id: 'ratio', name: 'Ratio', cost: 2, rarity: 'rare', target: 'enemy', effect: 'damage', amount: 3,
@@ -83,8 +91,8 @@ export const LANES: { name: string; faction: Faction }[] = [
 export const FACTION_NAMES: Record<Faction, string> = { og: 'OG Internet', brainrot: 'Brainrot', aura: 'Aura' };
 
 export const STARTER_DECK: CardId[] = [
-  'doge', 'sigma', 'melancholy', 'cat', 'cat', 'chill', 'npc', 'npc',
-  'ratio', 'cook', 'skill', 'phonk', 'eurodance', 'lofi', 'lofi',
+  'doge', 'sigma', 'troll', 'cat', 'cat', 'chill', 'npc', 'sonion', 'sixseven',
+  'ratio', 'cook', 'skill', 'phonk', 'eurodance', 'lofi',
 ];
 
 export const RULES = { startAura: 20, openingHand: 4, startClout: 3, maxClout: 6, maxHand: 7, maxRounds: 12, homeLaneAtk: 1 };

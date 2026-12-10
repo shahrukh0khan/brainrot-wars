@@ -71,3 +71,5 @@ body.cinema .bottom{transform:translateY(70%);opacity:0}body.cinema .top{opacity
 @media(max-height:520px){:root{--hud:128px}.hand{--w:80px}.ready{min-height:44px;font-size:24px}.deck{display:none}.aura>b{font-size:36px}.phone{height:92vh}.logo{font-size:17vh}}
 .reduced *{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.05s!important}
 @media(prefers-reduced-motion:reduce){.foil{animation:none!important}}
+.qr{margin:0;display:grid;gap:6px;justify-items:center;font-weight:700}.qr svg{width:168px;height:168px;display:block}.title .qr{position:absolute;right:24px;top:24px;background:#fff;color:var(--ink);padding:6px 6px 8px;animation:rise .6s .6s both}.title .qr svg{width:132px;height:132px}.title .qr figcaption{font:400 20px/1 var(--disp)}
+@media(max-width:1000px),(max-aspect-ratio:17/20){.title .qr{display:none}}

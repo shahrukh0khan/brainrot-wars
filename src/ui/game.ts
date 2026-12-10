@@ -12,7 +12,7 @@ export interface UI {
   screen: 'loading' | 'title' | 'lobby' | 'match' | 'result' | 'clip';
   progress: number; mode: 'solo' | 'room'; side: Side; names: [string, string]; snap: Snapshot | null; hand: CardInst[]; plan: Action[]; selected: string | null; busy: boolean;
   ready: [boolean, boolean]; deadline: number | null; aura: [number, number]; auraHit: { side: Side; delta: number; id: number } | null; winner: Winner; toast: { text: string; id: number } | null; tutorial: boolean;
-  found: FusionId[]; newFound: FusionId | null; lobby: { link: string; error: string | null; busy: boolean } | null; invite: string | null; replay: ReplayData | null; panel: 'settings' | 'memedex' | null; inspect: { card: CardId; fusion: FusionId | null } | null;
+  found: FusionId[]; newFound: FusionId | null; lobby: { link: string; error: string | null; busy: boolean; quick?: boolean } | null; invite: string | null; scanned: boolean; replay: ReplayData | null; panel: 'settings' | 'memedex' | null; inspect: { card: CardId; fusion: FusionId | null } | null;
   muted: boolean; music: number; fx: number; reduced: boolean; low: boolean; fast: boolean;
 }
 const read = <T,>(k: string, d: T): T => { try { const v = localStorage.getItem(k); return v ? (JSON.parse(v) as T) : d; } catch { return d; } };
@@ -30,7 +30,7 @@ export class Game {
   constructor() {
     this.myName = read('bw.name', ''); if (!this.myName) write('bw.name', (this.myName = guest()));
     const hash = location.hash.slice(1); const reduced = read('bw.reduced', matchMedia('(prefers-reduced-motion: reduce)').matches);
-    this.s = { screen: 'loading', progress: 0, mode: 'solo', side: 0, names: [this.myName, ''], snap: null, hand: [], plan: [], selected: null, busy: false, ready: [false, false], deadline: null, aura: [20, 20], auraHit: null, winner: null, toast: null, tutorial: false, found: read('bw.dex', []), newFound: null, lobby: null, invite: hash.startsWith('join-') ? hash.slice(5) : null, replay: hash.startsWith('r-') ? decode(hash.slice(2)) : null, panel: null, inspect: null, muted: audio.muted, music: audio.musicVol, fx: audio.fxVol, reduced, low: read('bw.low', false), fast: false };
+    this.s = { screen: 'loading', progress: 0, mode: 'solo', side: 0, names: [this.myName, ''], snap: null, hand: [], plan: [], selected: null, busy: false, ready: [false, false], deadline: null, aura: [20, 20], auraHit: null, winner: null, toast: null, tutorial: false, found: read('bw.dex', []), newFound: null, lobby: null, invite: hash.startsWith('join-') ? hash.slice(5) : null, scanned: hash === 'play', replay: hash.startsWith('r-') ? decode(hash.slice(2)) : null, panel: null, inspect: null, muted: audio.muted, music: audio.musicVol, fx: audio.fxVol, reduced, low: read('bw.low', false), fast: false };
     if (hash.startsWith('clip-')) void this.client()?.loadReplay(hash.slice(5)).then(c => { const d = c && decode(c); if (d) this.set({ replay: d, screen: this.s.screen === 'title' ? 'clip' : this.s.screen }); }).catch(() => {});
     window.setInterval(() => this.clock(), 500);
   }
@@ -58,7 +58,7 @@ export class Game {
   playSolo() {
     this.leave(); this.run++; const first = this.s.found.length === 0 && !read('bw.played', false), seed = crypto.getRandomValues(new Uint32Array(1))[0] >>> 1;
     // The first match deals an obvious fusion; both decks still hold the same 15 cards.
-    this.solo = createMatch(seed, first ? [['sigma', 'phonk', 'npc', 'cook'], ['npc', 'cat', 'melancholy', 'npc', 'cook', 'doge']] : []);
+    this.solo = createMatch(seed, first ? [['sigma', 'phonk', 'npc', 'cook'], ['npc', 'cat', 'sonion', 'troll', 'cook', 'doge']] : []);
     this.set({ mode: 'solo', side: 0, names: [this.myName, guest()], tutorial: first }); this.begin(snapshot(this.solo), this.solo.players[0].hand);
     this.set({ deadline: first ? null : Date.now() + SOLO_SECONDS * 1000 });
   }
@@ -123,6 +123,17 @@ export class Game {
     const c = this.client(); if (!c) { this.set({ screen: 'lobby', lobby: { link: '', busy: false, error: 'Online rooms aren’t connected in this build. The bot is free, though.' } }); return; }
     this.set({ screen: 'lobby', lobby: { link: '', error: null, busy: true } }); try { const v = await c.create(this.myName); this.enter(v); this.set({ lobby: { link: `${location.href.split('#')[0]}#join-${v.matchId}`, error: null, busy: false } }); } catch (e) { this.set({ lobby: { link: '', error: (e as Error).message, busy: false } }); }
   }
+  /** Pairs with whoever else is waiting. Repeating the call keeps this seat live on the server. */
+  async quick() {
+    const c = this.client(); if (!c) { this.playSolo(); return; } this.leave(); const me = ++this.run; this.set({ screen: 'lobby', lobby: { link: '', error: null, busy: true, quick: true } });
+    while (me === this.queue(me)) {
+      try { const v = await c.quick(this.myName); if (me !== this.run || this.s.screen !== 'lobby') { if (v.status === 'waiting') void c.unqueue(v.matchId).catch(() => {}); return; } if (v.status === 'waiting') this.queued = v.matchId; else { this.queued = null; this.enter(v); this.take(v); return; } if (this.s.lobby?.busy || this.s.lobby?.error) this.set({ lobby: { link: '', error: null, busy: false, quick: true } }); }
+      catch (e) { if (me !== this.run) return; this.set({ lobby: { link: '', error: (e as Error).message, busy: false, quick: true } }); }
+      await new Promise(r => setTimeout(r, 2500));
+    }
+  }
+  private queued: string | null = null;
+  private queue(me: number) { return this.s.screen === 'lobby' && this.run === me ? me : -1; }
   async acceptInvite() { const id = this.s.invite, c = this.client(); if (!id || !c) { this.toast('Online rooms aren’t connected in this build.'); return; } this.set({ screen: 'lobby', lobby: { link: '', error: null, busy: true } }); try { const v = await c.join(id, this.myName); this.enter(v); this.take(v); } catch (e) { this.set({ lobby: { link: '', error: (e as Error).message, busy: false }, invite: null }); } }
   private enter(v: MatchView) { this.leave(); this.run++; this.room = { id: v.matchId, since: 0, unsub: () => {} }; this.set({ mode: 'room', side: v.side, names: [v.names[0], v.names[1] ?? '...'], tutorial: false }); this.room.unsub = this.rooms!.subscribe(v.matchId, () => void this.refresh()); }
   private async refresh() { const r = this.room; if (!r) return; try { this.take(await this.rooms!.state(r.id, r.since)); } catch { /* the next poll retries */ } }
@@ -143,8 +154,8 @@ export class Game {
   }
   private syncView(v: MatchView) { const drift = Date.now() - v.now, ready = [...v.ready] as [boolean, boolean]; if (this.s.ready[v.side] && v.round === this.s.snap?.round) ready[v.side] = true; this.set({ ready, deadline: v.deadline ? v.deadline + drift : null, names: [v.names[0], v.names[1] ?? '...'] }); }
   async again() { if (this.s.mode === 'solo' || !this.room) { this.playSolo(); return; } try { this.toast('Rematch requested.'); this.take(await this.rooms!.rematch(this.room.id)); } catch (e) { this.toast((e as Error).message); } }
-  private leave() { this.room?.unsub(); this.room = null; this.pending = null; this.solo = null; this.stopClip(); }
-  toTitle() { this.leave(); this.run++; this.stage.setSpeed(1); this.stage.post.reset(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); this.stage.showcase(true); this.set({ screen: 'title', lobby: null, invite: null, replay: null, panel: null, fast: false, busy: false }); void audio.music('menu', { fade: 0.8 }); }
+  private leave() { if (this.queued) { const q = this.queued; this.queued = null; void this.client()?.unqueue(q).catch(() => {}); } this.room?.unsub(); this.room = null; this.pending = null; this.solo = null; this.stopClip(); }
+  toTitle() { this.leave(); this.run++; this.stage.setSpeed(1); this.stage.post.reset(); if (location.hash) history.replaceState(null, '', location.pathname + location.search); this.stage.showcase(true); this.set({ screen: 'title', lobby: null, invite: null, scanned: false, replay: null, panel: null, fast: false, busy: false }); void audio.music('menu', { fade: 0.8 }); }
 
   // ---------- finishing replay ----------
   async watch(canvas: HTMLCanvasElement, record = false) {

@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
+import qrcode from 'qrcode-generator';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type PointerEvent } from 'react';
 import { CARDS, FUSIONS, LANES, RULES } from '../engine/cards.ts';
 import type { Action, CardInst, Lane, Side } from '../engine/types.ts';
 import { renderPortraits } from '../stage/cardface.ts';
 import { Stage } from '../stage/Stage.ts';
 import { audio } from '../audio/audio.ts';
 import { Card, cardLabel } from './Card.tsx';
-import { embedded, fusionCard, game, type UI } from './game.ts';
+import { embedded, fusionCard, game, onlineMode, type UI } from './game.ts';
 
 const useUI = () => useSyncExternalStore(game.sub, game.get);
 
@@ -38,22 +39,29 @@ export function App() {
 
 function Loading({ p, fail }: { p: number; fail: string }) { return <div className="loading"><p className="logo small"><span>Brainrot</span><span>Wars</span></p>{fail ? <p className="note">{fail}</p> : <><div className="bar"><i style={{ width: `${Math.round(p * 100)}%` }} /></div><p className="note">Sculpting characters, {Math.round(p * 100)}%</p></>}</div>; }
 
+/** Crisp at any size: one SVG path, always dark on white so every phone camera reads it. */
+function Qr({ url, label }: { url: string; label: string }) {
+  const { d, n } = useMemo(() => { const q = qrcode(0, 'M'); q.addData(url); q.make(); const n = q.getModuleCount(); let d = ''; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`; return { d, n }; }, [url]);
+  return <figure className="qr"><svg viewBox={`-3 -3 ${n + 6} ${n + 6}`} role="img" aria-label={`QR code: ${label}`} shapeRendering="crispEdges"><rect x="-3" y="-3" width={n + 6} height={n + 6} fill="#fff" /><path d={d} fill="#0b0718" /></svg><figcaption>{label}</figcaption></figure>;
+}
+const playUrl = () => `${location.href.split('#')[0]}#play`;
+
 function Title({ s }: { s: UI }) {
   return <main className="title">
     <div><h1 className="logo"><span>Brainrot</span><span>Wars</span></h1><p className="tag">Control the algorithm. Destroy their aura.</p></div>
     <nav>
-      {s.invite ? <button className="cta" onClick={() => void game.acceptInvite()}>Accept the challenge</button> : <button className="cta" onClick={() => game.playSolo()}>Play now</button>}
-      <div className="row">{s.invite ? <button className="btn" onClick={() => game.playSolo()}>Play the bot</button> : <button className="btn" onClick={() => void game.challenge()}>Challenge a friend</button>}
+      {s.invite ? <button className="cta" onClick={() => void game.acceptInvite()}>Accept the challenge</button> : s.scanned ? <button className="cta" onClick={() => void game.quick()}>Join the match</button> : <button className="cta" onClick={() => game.playSolo()}>Play now</button>}
+      <div className="row">{s.invite || s.scanned ? <button className="btn" onClick={() => game.playSolo()}>Play the bot</button> : onlineMode !== 'off' && <button className="btn" onClick={() => void game.quick()}>Find an opponent</button>}{!s.invite && <button className="btn" onClick={() => void game.challenge()}>Challenge a friend</button>}
         <button className="btn" onClick={() => game.set({ panel: 'memedex' })}>MemeDex {s.found.length}/{FUSIONS.length}</button><button className="btn" onClick={() => game.set({ panel: 'settings' })}>Settings</button></div>
-    </nav></main>;
+    </nav>{!embedded && !s.scanned && !s.invite && <Qr url={playUrl()} label="Scan to play" />}</main>;
 }
 
 function Lobby({ s }: { s: UI }) {
   const l = s.lobby, [copied, setCopied] = useState(false), box = useRef<HTMLInputElement>(null);
   const copy = async () => { try { await navigator.clipboard.writeText(l!.link); setCopied(true); } catch { box.current?.select(); } };
-  return <main className="lobby"><section><h2>Challenge a friend</h2>
-    {l?.error ? <p role="alert">{l.error}</p> : l?.link ? <><p>Send this link. The match starts the moment they open it.</p><div className="copy"><input ref={box} readOnly value={l.link} aria-label="Invite link" onFocus={e => e.target.select()} /><button className="btn hot" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy link'}</button></div><p className="seats"><b>{s.names[s.side]}</b><span>vs</span><i>Waiting for them…</i></p></> : <p>Connecting…</p>}
-    <div className="row">{l?.error && <button className="btn hot" onClick={() => game.playSolo()}>Play the bot</button>}<button className="btn" onClick={() => game.toTitle()}>Back</button></div></section></main>;
+  return <main className="lobby"><section><h2>{l?.quick ? 'Finding a match' : 'Challenge a friend'}</h2>
+    {l?.quick && !l.error ? <><p className="seats"><b>{s.names[s.side]}</b><span>vs</span><i>Looking for someone…</i></p><p>The match starts the moment another player joins. No one around? The bot is always free.</p>{!embedded && <Qr url={playUrl()} label="Let someone scan this to join you" />}</> : l?.error ? <p role="alert">{l.error}</p> : l?.link ? <><p>Let them scan this, or send the link. The match starts the moment they join.</p><Qr url={l.link} label="Scan to join" /><div className="copy"><input ref={box} readOnly value={l.link} aria-label="Invite link" onFocus={e => e.target.select()} /><button className="btn hot" onClick={() => void copy()}>{copied ? 'Copied' : 'Copy link'}</button></div><p className="seats"><b>{s.names[s.side]}</b><span>vs</span><i>Waiting for them…</i></p></> : <p>Connecting…</p>}
+    <div className="row">{(l?.error || l?.quick) && <button className="btn hot" onClick={() => game.playSolo()}>Play the bot</button>}<button className="btn" onClick={() => game.toTitle()}>Back</button></div></section></main>;
 }
 
 function Aura({ s, side }: { s: UI; side: Side }) {

@@ -123,7 +123,7 @@ export function resolveRound(prev: GameState, plans: [Action[], Action[]]): { st
   const seenFusions = new Set<FusionId>(prev.seenFusions ?? []);
   if (s.winner !== null) return { state: s, events };
 
-  const draw = (side: Side, reason: 'round' | 'melancholy') => {
+  const draw = (side: Side, reason: 'round' | 'troll') => {
     const p = s.players[side];
     if (!p.deck.length) {
       p.fatigue++;
@@ -141,7 +141,7 @@ export function resolveRound(prev: GameState, plans: [Action[], Action[]]): { st
     const u = s.players[side].lanes[lane]!;
     s.players[side].lanes[lane] = null;
     emit({ t: 'defeat', side, lane, uid: u.uid, card: u.card });
-    if (charDef(u.card).drawOnDeath) draw(side, 'melancholy');
+    if (charDef(u.card).drawOnDeath) draw(side, 'troll');
   };
 
   // Reveal: take committed cards out of hand.

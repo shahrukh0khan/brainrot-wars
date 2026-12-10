@@ -38,7 +38,7 @@ describe('setup', () => {
       expect(p.hand.some(c => CARDS[c.card].kind === 'character')).toBe(true);
   });
   it('keeps duplicates in a rigged opening', () => {
-    expect(createMatch(4, [undefined, ['npc', 'cat', 'npc']]).players[1].hand.slice(0, 3).map(c => c.card)).toEqual(['npc', 'cat', 'npc']);
+    expect(createMatch(4, [undefined, ['cat', 'npc', 'cat']]).players[1].hand.slice(0, 3).map(c => c.card)).toEqual(['cat', 'npc', 'cat']);
   });
   it('supports a rigged tutorial opening without changing deck contents', () => {
     const s = createMatch(1, [['sigma', 'phonk', 'npc', 'cook']]);
@@ -82,7 +82,7 @@ describe('combat', () => {
   it('Nostalgia Boost counts other OG allies only', () => {
     const s = setup({ board: [[null, 'doge', null], [null, null, null]] });
     expect(attackOf(s.players[0], 1)).toBe(4);
-    const t = setup({ board: [['melancholy', 'doge', 'npc'], [null, null, null]] });
+    const t = setup({ board: [['troll', 'doge', 'npc'], [null, null, null]] });
     expect(attackOf(t.players[0], 1)).toBe(5);
   });
   it('Chill Dude takes one less, never below zero', () => {
@@ -90,8 +90,8 @@ describe('combat', () => {
     expect(state.players[0].lanes[0]!.hp).toBe(5);
   });
   it('Melancholy draws when defeated', () => {
-    const { events, state } = resolveRound(setup({ board: [['melancholy', null, null], ['doge', null, null]] }), [[], []]);
-    expect(of(events, 'draw').filter(e => e.side === 0).map(e => e.reason)).toEqual(['melancholy', 'round']);
+    const { events, state } = resolveRound(setup({ board: [['troll', null, null], ['doge', null, null]] }), [[], []]);
+    expect(of(events, 'draw').filter(e => e.side === 0).map(e => e.reason)).toEqual(['troll', 'round']);
     expect(state.players[0].hand).toHaveLength(2);
   });
 });

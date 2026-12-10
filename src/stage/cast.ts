@@ -14,7 +14,7 @@ const glow = new PointLight(0x8a5cff, 60, 12); glow.position.set(-2, 2.5, -2.5);
 const floor = new Mesh(new PlaneGeometry(60, 60), new MeshStandardMaterial({ color: 0x231d45 })); floor.rotation.x = -Math.PI / 2; floor.position.y = -0.25; floor.receiveShadow = true;
 const ped = new Mesh(new CylinderGeometry(1.25, 1.4, 0.25, 48), new MeshStandardMaterial({ color: 0x3a3170, roughness: 0.5 })); ped.position.y = -0.125; ped.receiveShadow = true; s.add(floor, ped);
 const fx = new FxSystem(s); let a: Actor, id: CharId = 'doge', ry = 0, busy = false;
-const GLOW: Record<CharId, number> = { doge: 0xff8a3a, sigma: 0x9a4dff, melancholy: 0x6aa8ff, cat: 0xff3cab, chill: 0xffc24a, npc: 0x00ffe1 };
+const GLOW: Record<CharId, number> = { doge: 0xff8a3a, sigma: 0x9a4dff, troll: 0xc6ff3c, sonion: 0x5cc3ff, sixseven: 0xff4fb4, cat: 0xff3cab, chill: 0xffc24a, npc: 0x00ffe1 };
 function show(next: CharId) {
   a?.dispose(); id = next; busy = false; a = createActor(id, fx); s.add(a.root); ry = 0; a.deploy(); glow.color.set(GLOW[id]);
   const d = charDef(id), f = FUSIONS.find(x => x.card === id);

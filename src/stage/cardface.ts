@@ -28,7 +28,7 @@ export async function renderPortraits(r: WebGLRenderer, onStep: (done: number, o
   key.position.set(3, 4, 5); rim.position.set(-2.4, 2.6, -2); s.add(key, rim, new AmbientLight(0xaaa4ff, 1.1));
   const jobs: [CardId, FusionId | null][] = [...(Object.values(CARDS).filter(c => c.kind === 'character').map(c => [c.id, null] as [CardId, null])), ...FUSIONS.map(f => [f.card, f.id] as [CardId, FusionId])];
   // framing: [height to look at, distance, pose time, turn]
-  const POSE: Record<string, [number, number, number, number]> = { doge: [1.38, 4.9, 3.7, 0.2], sigma: [1.72, 3.5, 1.2, 0.12], melancholy: [1.22, 4.5, 1, 0], cat: [1.15, 4.9, 2.1, 0.25], chill: [1.2, 4.6, 1, 0], npc: [1.35, 4.5, 0.6, 0.3], 'ultra-sigma': [2.0, 4.6, 1.2, 0.12], 'infinite-groove': [1.35, 5.6, 2.1, 0.2], 'enlightened-chill': [1.5, 5.6, 1, 0] };
+  const POSE: Record<string, [number, number, number, number]> = { doge: [1.38, 4.9, 3.7, 0.2], sigma: [1.72, 3.5, 1.2, 0.12], troll: [1.16, 4.2, 1.2, 0], sonion: [1.12, 4.7, 1, 0.2], sixseven: [1.0, 4.9, 0.26, 0.12], cat: [1.15, 4.9, 2.1, 0.25], chill: [1.2, 4.6, 1, 0], npc: [1.35, 4.5, 0.6, 0.3], 'ultra-sigma': [2.0, 4.6, 1.2, 0.12], 'infinite-groove': [1.35, 5.6, 2.1, 0.2], 'enlightened-chill': [1.5, 5.6, 1, 0] };
   const old = r.getPixelRatio(), size = { w: r.domElement.width / old, h: r.domElement.height / old };
   r.setPixelRatio(1); r.setSize(460, 460, false);
   for (let i = 0; i < jobs.length; i++) {

@@ -17,9 +17,9 @@ const TEMPLATES: Record<string, Template> = {
   groove: { tag: 'dance break', track: 'eurodance', color: '#ff5cc8', intro: () => ['the beat said one more time', 'nobody could stop her'], slam: nm },
   calm: { tag: 'peaceful ending', track: 'lofi', color: '#ffc27a', intro: () => ['he never wanted to fight', 'he still won'], slam: nm },
   sad: { tag: 'sad edit', track: 'defeat', color: '#8fc8ff', intro: () => ['he cried the whole match', 'then he hit back'], slam: () => 'Emotional damage' },
-  sports: { tag: 'play of the game', track: 'victory', color: '#c6ff3c', intro: d => [`round ${d.r}. ${d.o} on the ropes`, 'watch this'], slam: d => (d.a === 'npc' ? 'Hello traveller' : 'Absolutely cooked') },
+  sports: { tag: 'play of the game', track: 'victory', color: '#c6ff3c', intro: d => [`round ${d.r}. ${d.o} on the ropes`, 'watch this'], slam: d => (d.a === 'npc' ? 'Hello traveller' : d.a === 'troll' ? 'You mad?' : d.a === 'sixseven' ? 'Six seven' : 'Absolutely cooked') },
 };
-export const templateOf = (d: ReplayData) => TEMPLATES[d.f === 'ultra-sigma' || (d.a === 'sigma' && d.s !== 'lofi') ? 'aura' : d.f === 'infinite-groove' ? 'groove' : d.f === 'enlightened-chill' || d.a === 'chill' ? 'calm' : d.a === 'melancholy' ? 'sad' : 'sports'];
+export const templateOf = (d: ReplayData) => TEMPLATES[d.f === 'ultra-sigma' || (d.a === 'sigma' && d.s !== 'lofi') ? 'aura' : d.f === 'infinite-groove' ? 'groove' : d.f === 'enlightened-chill' || d.a === 'chill' ? 'calm' : d.a === 'sonion' ? 'sad' : 'sports'];
 
 /** Plays a 9:16 highlight, compositing the live 3D scene and captions into one recordable canvas. */
 export async function playReplay(stage: Stage, canvas: HTMLCanvasElement, d: ReplayData, opt: { record?: boolean; signal?: AbortSignal } = {}): Promise<Blob | null> {
