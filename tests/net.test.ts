@@ -55,6 +55,22 @@ describe('rooms', () => {
     expect(r.map(x => x.status).sort()).toEqual(['fulfilled', 'rejected']);
   });
 
+  it('quick match pairs two strangers, skips abandoned hosts and leaves private rooms alone', async () => {
+    const quick = (u: string, name: string) => ask(u, { action: 'quick', name });
+    await ask(C, { action: 'create', name: 'Private' });
+    const a = await quick(A, 'Ann');
+    expect(a.status).toBe('waiting');
+    expect((await quick(A, 'Ann')).matchId).toBe(a.matchId); // heartbeat, not a second room
+    const b = await quick(B, 'Ben');
+    expect(b).toMatchObject({ matchId: a.matchId, status: 'planning', side: 1 });
+    const gone = await quick(A, 'Ann');
+    expect(gone.matchId).not.toBe(a.matchId);
+    await db.pg.query(`update matches set seen_at = now() - interval '1 minute' where id = $1`, [gone.matchId]);
+    const c = await quick(C, 'Cy');
+    expect(c.status).toBe('waiting');
+    await ask(C, { action: 'unqueue', matchId: c.matchId });
+    expect((await quick(B, 'Ben')).status).toBe('waiting');
+  });
   it('rejects malformed requests with readable messages', async () => {
     const { id } = await start();
     for (const body of [null, [], 'x', { action: 'nope', matchId: id }, { action: 'state', matchId: id, pad: 'x'.repeat(9000) }])

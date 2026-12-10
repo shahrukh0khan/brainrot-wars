@@ -1,0 +1,7 @@
+import { ACESFilmicToneMapping, PCFShadowMap, PerspectiveCamera, Scene, WebGLRenderer } from 'three';
+import { World, slotPos } from './world.ts'; import { Post } from './post.ts'; import { createActor } from './actors/index.ts'; import { FxSystem } from './fx.ts';
+const q = new URLSearchParams(location.search), r = new WebGLRenderer({ antialias: true }); r.setSize(innerWidth, innerHeight); r.toneMapping = ACESFilmicToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = PCFShadowMap; document.body.append(r.domElement);
+const s = new Scene(), w = new World(s), cam = new PerspectiveCamera(36, innerWidth / innerHeight, 0.1, 120), p = new Post(r, s, cam), fx = new FxSystem(s); p.size(innerWidth, innerHeight, 1);
+const c = (q.get('cam') ?? '0,5.6,13.2,0,0.9,-0.6').split(',').map(Number); cam.position.set(c[0], c[1], c[2]); cam.lookAt(c[3], c[4], c[5]);
+const A = (['melancholy', 'cat', 'sigma', 'doge', 'npc', 'chill'] as const).map((id, i) => { const a = createActor(id, fx), near = i < 3; a.root.position.copy(slotPos((i % 3) as 0, near)); a.faceY = near ? 0.45 : -0.4; s.add(a.root); return a; });
+let n = 0, t0 = performance.now(), last = t0; r.setAnimationLoop(now => { const dt = Math.min(0.05, (now - last) / 1000); last = now; w.update(dt); A.forEach(a => a.update(dt)); fx.update(dt); p.render(dt); if (++n === 120) console.log('fps', (120000 / (performance.now() - t0)).toFixed(1), r.info.render.triangles); });

@@ -25,6 +25,9 @@ export interface MatchView {
 export interface RoomClient {
   create(name: string): Promise<MatchView>;
   join(matchId: string, name: string): Promise<MatchView>;
+  /** Pairs with anyone waiting, or waits. Call again every few seconds to stay in the queue. */
+  quick(name: string): Promise<MatchView>;
+  unqueue(matchId: string): Promise<MatchView>;
   state(matchId: string, since: number): Promise<MatchView>;
   submit(matchId: string, round: number, plan: Action[]): Promise<MatchView>;
   rematch(matchId: string): Promise<MatchView>;

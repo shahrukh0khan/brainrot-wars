@@ -9,7 +9,7 @@ export class Sheet {
     this.ctx = el.getContext('2d')!; this.ctx.lineCap = this.ctx.lineJoin = 'round';
     this.tex = new CanvasTexture(el); this.tex.colorSpace = SRGBColorSpace; this.tex.anisotropy = 4;
     const geo = new PlaneGeometry((worldH * w) / h, worldH); geo.translate(0, worldH / 2, 0);
-    this.mesh = new Mesh(geo, dress(new MeshBasicMaterial({ map: this.tex, alphaTest: 0.5, side: DoubleSide }), look, { flat: true }));
+    this.mesh = new Mesh(geo, dress(new MeshBasicMaterial({ map: this.tex, color: 0xe0e0e0, alphaTest: 0.5, side: DoubleSide }), look, { flat: true }));
     this.mesh.castShadow = true;
   }
   draw(f: (c: CanvasRenderingContext2D) => void) { const c = this.ctx; c.clearRect(0, 0, this.w, this.h); c.save(); f(c); c.restore(); this.tex.needsUpdate = true; return this; }

@@ -111,6 +111,17 @@ export async function handle(store: Store, userId: string, body: unknown): Promi
     return view(store, id as string, userId);
   }
 
+  // Called repeatedly while waiting: it doubles as the heartbeat that keeps the caller's seat live.
+  if (b.action === 'quick') {
+    const name = cleanName(b.name);
+    const found = await store.rpc('quick_match', { p_user: userId, p_name: name });
+    if (typeof found === 'string') return view(store, found, userId);
+    const state = deal();
+    const id = await store.rpc('create_match', { p_user: userId, p_name: name, p_state: state, p_snap: snapshot(state) }) as string;
+    await store.rpc('open_match', { p_match: id });
+    return view(store, id, userId);
+  }
+
   if (typeof b.matchId !== 'string' || !UUID.test(b.matchId)) throw new RoomError('That invite link isn’t valid.');
   const id = b.matchId.toLowerCase();
   switch (b.action) {
@@ -121,6 +132,9 @@ export async function handle(store: Store, userId: string, body: unknown): Promi
     }
     case 'state':
       return view(store, id, userId, Number.isInteger(b.since) ? Math.min(Math.max(b.since as number, 0), 1000) : 0);
+    case 'unqueue':
+      await store.rpc('leave_queue', { p_user: userId });
+      return view(store, id, userId);
     case 'submit':
       return submit(store, id, userId, b.round, b.plan);
     case 'rematch': {

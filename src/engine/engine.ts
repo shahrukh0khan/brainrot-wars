@@ -14,10 +14,12 @@ export function createMatch(seed: number, opening: [CardId[]?, CardId[]?] = []):
   const player = (side: Side): PlayerState => {
     const next = rng(seed * 2 + side + 1);
     let deck: CardInst[] = shuffle(STARTER_DECK.map((card, i) => ({ uid: `p${side}c${i}`, card })), next);
-    for (const card of [...(opening[side] ?? [])].reverse()) {
+    const first: CardInst[] = [];
+    for (const card of opening[side] ?? []) {
       const i = deck.findIndex(c => c.card === card);
-      if (i >= 0) deck.unshift(deck.splice(i, 1)[0]);
+      if (i >= 0) first.push(...deck.splice(i, 1));
     }
+    deck = [...first, ...deck];
     // Guarantee something to play in round one.
     const n = RULES.openingHand;
     if (!deck.slice(0, n).some(c => CARDS[c.card].kind === 'character')) {

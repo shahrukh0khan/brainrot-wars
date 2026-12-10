@@ -37,6 +37,9 @@ describe('setup', () => {
     for (let i = 0; i < 400; i++) for (const p of createMatch(i).players)
       expect(p.hand.some(c => CARDS[c.card].kind === 'character')).toBe(true);
   });
+  it('keeps duplicates in a rigged opening', () => {
+    expect(createMatch(4, [undefined, ['npc', 'cat', 'npc']]).players[1].hand.slice(0, 3).map(c => c.card)).toEqual(['npc', 'cat', 'npc']);
+  });
   it('supports a rigged tutorial opening without changing deck contents', () => {
     const s = createMatch(1, [['sigma', 'phonk', 'npc', 'cook']]);
     expect(s.players[0].hand.map(c => c.card)).toEqual(['sigma', 'phonk', 'npc', 'cook']);

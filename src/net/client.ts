@@ -43,6 +43,8 @@ function rooms(t: Transport): RoomClient {
   return {
     create: name => call({ action: 'create', name }),
     join: (matchId, name) => call({ action: 'join', matchId, name }),
+    quick: name => call({ action: 'quick', name }),
+    unqueue: matchId => call({ action: 'unqueue', matchId }),
     state: (matchId, since) => call({ action: 'state', matchId, since }),
     submit: (matchId, round, plan) => call({ action: 'submit', matchId, round, plan }),
     rematch: matchId => call({ action: 'rematch', matchId }),
