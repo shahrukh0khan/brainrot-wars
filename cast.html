@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brainrot Wars cast</title>
+<meta name="claude:search" content="Interactive character viewer for the card battler Brainrot Wars. Pick one of six animated fighters, spin them, and play their attack, hit, fusion and defeat animations.">
+<style>
+/* VOICE fighting-game character select. IDEA a spotlit arena pedestal. PICTURE the live 3D fighter. COLOUR midnight, acid lime, per-character glow. TYPE Anton + Barlow Condensed. */
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0d0b1c;color:#f4f0ff;font:500 18px/1.4 'Barlow Condensed',sans-serif;overflow:hidden}
+canvas{position:fixed;inset:0;touch-action:none;cursor:grab}
+#info{position:fixed;left:max(4vw,16px);top:max(5vh,16px);max-width:min(420px,50vw);pointer-events:none;text-shadow:0 2px 14px #000a}
+h1{font:400 clamp(40px,8vw,92px)/.95 Anton,Impact,sans-serif;margin:0 0 10px;text-transform:uppercase}
+#info p{margin:0 0 6px;font-size:20px}#info .s{color:#c6ff3c;font-weight:700}
+#acts{position:fixed;right:max(4vw,16px);top:max(5vh,16px);display:flex;flex-direction:column;gap:8px}
+button{font:700 18px/1 'Barlow Condensed',sans-serif;color:inherit;background:#1d1838e6;border:2px solid #4a3f86;min-height:46px;padding:0 18px;cursor:pointer;border-radius:4px}
+button:hover{border-color:#c6ff3c}button:focus-visible{outline:3px solid #c6ff3c;outline-offset:2px}button[aria-pressed=true]{background:#c6ff3c;color:#14102b;border-color:#c6ff3c}
+#pick{position:fixed;left:0;right:0;bottom:max(3vh,12px);display:flex;gap:8px;justify-content:safe center;padding:0 16px;overflow-x:auto}#pick button{flex:none}
+</style></head><body>
+<div id="info"><h1 id="nm"></h1><p class="s" id="st"></p><p id="tx"></p></div><div id="acts"></div><div id="pick"></div>
+<script type="module" src="/src/stage/cast.ts"></script></body></html>

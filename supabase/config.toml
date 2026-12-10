@@ -1,0 +1,5 @@
+project_id = "brainrot-wars"
+
+# Keep the platform's JWT check on; the function also resolves the user itself.
+[functions.match]
+verify_jwt = true
